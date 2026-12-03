@@ -14,6 +14,7 @@ use RuntimeException;
 use App\Services\RajaOngkir;
 use App\Models\Kecamatan;
 use Illuminate\Support\Arr;
+ use App\Services\Notifikasi;
 
 class CheckoutController extends Controller
 {
@@ -113,6 +114,7 @@ class CheckoutController extends Controller
             'layanan_kurir'  => $layanan['layanan'],
             'estimasi_kirim' => $layanan['estimasi'],
             'berat_total'    => $berat,
+             'kabari_whatsapp' => $request->boolean('kabari_whatsapp'),
         ]);
 
 
@@ -179,8 +181,12 @@ class CheckoutController extends Controller
        // ---------- 3. Bersihkan keranjang ----------
         Keranjang::kosongkan();
 
+
         // ---------- 4. Tandai agar pemesan boleh melihat pesanannya ----------
         session(['pesanan_terakhir' => $pesanan->kode_pesanan]);
+
+
+        Notifikasi::pesananDibuat($pesanan);
 
         // ---------- 5. Minta halaman pembayaran ----------
         // Sengaja di luar DB::transaction — lihat penjelasan I.2
