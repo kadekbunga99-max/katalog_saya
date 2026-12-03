@@ -13,6 +13,7 @@ use App\Http\Controllers\BackOffice\AuthController;
 use App\Http\Controllers\BackOffice\DashboardController;
 use App\Http\Controllers\MidtransNotifikasiController;
 use App\Http\Controllers\OngkirController;
+use App\Http\Controllers\BackOffice\PesanWhatsappController;
 
 
 Route::get('/', [HalamanController::class, 'home'])->name('home');
@@ -77,5 +78,15 @@ Route::prefix('back-office')->name('back_office.')->group(function () {
         Route::get('/pesanan',                  [PesananController::class, 'index'])->name('pesanan.index');
 Route::get('/pesanan/{pesanan}',        [PesananController::class, 'show'])->name('pesanan.show');
 Route::patch('/pesanan/{pesanan}/status', [PesananController::class, 'ubahStatus'])->name('pesanan.status');
+
+Route::get('/whatsapp', [PesanWhatsappController::class, 'index'])->name('whatsapp.index');
+Route::post('/whatsapp/{pesan}/kirim-ulang', [PesanWhatsappController::class, 'kirimUlang'])
+    ->middleware('throttle:10,1')
+    ->name('whatsapp.kirim_ulang');
+
+Route::post('/whatsapp/uji', [PesanWhatsappController::class, 'kirimUji'])
+    ->middleware('throttle:5,1')
+    ->name('whatsapp.uji');
+
     });
 });
