@@ -15,12 +15,13 @@ class DashboardController extends Controller
 {
     public function index()
     {
-       $ringkasan = [
-    'produk'       => Produk::count(),
-    'kategori'     => Kategori::count(),
-    'pesanan_baru' => Pesanan::where('status', 'baru')->count(),
-    'admin_aktif'  => User::where('role', 'admin')->count(),
-];
+        $ringkasan = [
+            'produk' => Produk::count(),
+            'kategori' => Kategori::count(),
+            'pesanan_baru' => Pesanan::where('status', 'baru')->count(),
+            'admin_aktif' => User::where('role', 'admin')->count(),
+            'perlu_dikirim' => Pesanan::perluDikirim()->count(),
+        ];
 
         return view('back_office.dashboard', compact('ringkasan'));
     }
