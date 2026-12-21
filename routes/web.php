@@ -18,6 +18,7 @@ use App\Mail\PembayaranLunas;
 use App\Mail\PesananDiterima;
 use App\Models\Pesanan;
 use App\Http\Controllers\BackOffice\PesanEmailController;
+use App\Http\Controllers\BackOffice\AgendaController;
 
 
 
@@ -31,11 +32,11 @@ Route::get('/bahasa/{kode}', [BahasaController::class, 'ganti'])->name('bahasa.g
 
 Route::controller(KeranjangController::class)->prefix('keranjang')->name('keranjang.')->group(function () {
 
-    Route::get('/',                    'index')->name('index');
-    Route::post('/tambah/{produk}',    'tambah')->name('tambah');
-    Route::patch('/{produk}',          'ubah')->name('ubah');
-    Route::delete('/{produk}',         'hapus')->name('hapus');
-    Route::delete('/',                 'kosongkan')->name('kosongkan');
+    Route::get('/', 'index')->name('index');
+    Route::post('/tambah/{produk}', 'tambah')->name('tambah');
+    Route::patch('/{produk}', 'ubah')->name('ubah');
+    Route::delete('/{produk}', 'hapus')->name('hapus');
+    Route::delete('/', 'kosongkan')->name('kosongkan');
 
 });
 
@@ -68,43 +69,52 @@ Route::controller(OngkirController::class)
 Route::prefix('back-office')->name('back_office.')->group(function () {
 
     // Boleh diakses siapa saja
-    Route::get('/login',  [AuthController::class, 'tampilkanForm'])->name('login');
+    Route::get('/login', [AuthController::class, 'tampilkanForm'])->name('login');
     Route::post('/login', [AuthController::class, 'proses'])->name('login.proses');
 
     // Hanya untuk admin yang sudah login
     Route::middleware('admin')->group(function () {
 
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::post('/logout',   [AuthController::class, 'logout'])->name('logout');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-         Route::resource('kategori', KategoriController::class)->except(['show']);
+        Route::resource('kategori', KategoriController::class)->except(['show']);
         Route::resource('produk', ProdukBackOffice::class)->except(['show']);
 
-        Route::get('/pesanan',                  [PesananController::class, 'index'])->name('pesanan.index');
-Route::get('/pesanan/{pesanan}',        [PesananController::class, 'show'])->name('pesanan.show');
-Route::patch('/pesanan/{pesanan}/status', [PesananController::class, 'ubahStatus'])->name('pesanan.status');
+        Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+        Route::get('/pesanan/{pesanan}', [PesananController::class, 'show'])->name('pesanan.show');
+        Route::patch('/pesanan/{pesanan}/status', [PesananController::class, 'ubahStatus'])->name('pesanan.status');
 
-Route::get('/whatsapp', [PesanWhatsappController::class, 'index'])->name('whatsapp.index');
-Route::post('/whatsapp/{pesan}/kirim-ulang', [PesanWhatsappController::class, 'kirimUlang'])
-    ->middleware('throttle:10,1')
-    ->name('whatsapp.kirim_ulang');
+        Route::get('/whatsapp', [PesanWhatsappController::class, 'index'])->name('whatsapp.index');
+        Route::post('/whatsapp/{pesan}/kirim-ulang', [PesanWhatsappController::class, 'kirimUlang'])
+            ->middleware('throttle:10,1')
+            ->name('whatsapp.kirim_ulang');
 
-Route::post('/whatsapp/uji', [PesanWhatsappController::class, 'kirimUji'])
-    ->middleware('throttle:5,1')
-    ->name('whatsapp.uji');
+        Route::post('/whatsapp/uji', [PesanWhatsappController::class, 'kirimUji'])
+            ->middleware('throttle:5,1')
+            ->name('whatsapp.uji');
 
-    Route::get('/email/pratinjau/{jenis}/{pesanan}', function (string $jenis, Pesanan $pesanan) {
-    return match ($jenis) {
-        'diterima' => new PesananDiterima($pesanan),
-        'lunas'    => new PembayaranLunas($pesanan),
-        default    => abort(404),
-    };
-})->name('email.pratinjau');
+        Route::get('/email/pratinjau/{jenis}/{pesanan}', function (string $jenis, Pesanan $pesanan) {
+            return match ($jenis) {
+                'diterima' => new PesananDiterima($pesanan),
+                'lunas' => new PembayaranLunas($pesanan),
+                default => abort(404),
+            };
+        })->name('email.pratinjau');
 
-Route::get('/email', [PesanEmailController::class, 'index'])->name('email.index');
-Route::post('/email/{email}/kirim-ulang', [PesanEmailController::class, 'kirimUlang'])
-    ->middleware('throttle:10,1')
-    ->name('email.kirim_ulang');
+        Route::get('/email', [PesanEmailController::class, 'index'])->name('email.index');
+        Route::post('/email/{email}/kirim-ulang', [PesanEmailController::class, 'kirimUlang'])
+            ->middleware('throttle:10,1')
+            ->name('email.kirim_ulang');
+
+        Route::controller(AgendaController::class)->prefix('agenda')->name('agenda.')->group(function () {
+            Route::get('/data', 'data')->name('data');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{agenda}', 'update')->name('update');
+            Route::patch('/{agenda}/geser', 'geser')->name('geser');
+            Route::delete('/{agenda}', 'destroy')->name('destroy');
+        });
+
 
 
     });
